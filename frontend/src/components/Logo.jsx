@@ -1,7 +1,7 @@
 import { Bluetooth, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-export default function Logo({ size = 'md', to = '/' }) {
+export default function Logo({ size = 'md', to = '/', showText = true }) {
   const dims = { sm: 'w-8 h-8', md: 'w-10 h-10', lg: 'w-12 h-12' }[size];
   const icon = { sm: 14, md: 18, lg: 22 }[size];
   const text = { sm: 'text-lg', md: 'text-xl', lg: 'text-2xl' }[size];
@@ -13,7 +13,7 @@ export default function Logo({ size = 'md', to = '/' }) {
           <Check size={10} strokeWidth={3} className="text-white" />
         </div>
       </div>
-      <span className={`font-bold ${text} tracking-tight text-navy`}>BlueAttend</span>
+      {showText && <span className={`font-bold ${text} tracking-tight text-navy`}>BlueAttend</span>}
     </Link>
   );
 }
