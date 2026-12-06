@@ -1,11 +1,12 @@
 import { Server } from 'socket.io';
 import { verifyToken } from '../utils/token.js';
+import { corsOrigins } from '../utils/corsOrigins.js';
 
 let io = null;
 
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
-    cors: { origin: process.env.CLIENT_URL || '*', credentials: true },
+    cors: { origin: corsOrigins(), credentials: true },
   });
 
   io.use((socket, next) => {

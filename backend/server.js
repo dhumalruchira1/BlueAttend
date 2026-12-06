@@ -7,9 +7,12 @@ import { connectDB } from './config/db.js';
 import routes from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { initSocket } from './socket/socket.js';
+import { corsOrigins } from './utils/corsOrigins.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
+// Render/Railway terminate TLS in front of the app, so trust their proxy header.
+app.set('trust proxy', 1);
+app.use(cors({ origin: corsOrigins(), credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 app.use(rateLimit({ windowMs: 60 * 1000, max: 300 }));
 

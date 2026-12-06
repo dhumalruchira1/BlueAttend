@@ -17,7 +17,8 @@ export const SocketProvider = ({ children }) => {
       return;
     }
     const token = localStorage.getItem('ba_token');
-    const s = io('/', { auth: { token } });
+    // Same origin locally (Vite proxy); the backend URL in production.
+    const s = io(import.meta.env.VITE_SOCKET_URL || window.location.origin, { auth: { token } });
     ref.current = s;
     setSocket(s);
     return () => { s.disconnect(); };

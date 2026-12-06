@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: '/api' });
+// In development Vite proxies /api to localhost:5000; on Vercel set
+// VITE_API_URL to the deployed backend, e.g. https://blueattend-api.onrender.com/api
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api' });
 
 api.interceptors.request.use((cfg) => {
   const token = localStorage.getItem('ba_token');
