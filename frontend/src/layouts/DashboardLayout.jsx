@@ -39,7 +39,7 @@ export default function DashboardLayout() {
                   <span className="hidden badge-info capitalize sm:inline-flex">{user?.role}</span>
                 </div>
                 <p className="truncate text-xs text-slate-500">
-                  Welcome back, {user?.name?.split(' ')[0]}
+                  Welcome back, {user?.name}
                 </p>
               </div>
             </div>

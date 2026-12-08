@@ -23,6 +23,7 @@ const NAV = {
     { to: '/faculty/manual', label: 'Manual Attendance', icon: ListChecks },
     { to: '/faculty/concerns', label: 'Student Concerns', icon: MessageSquareWarning },
     { to: '/faculty/reports', label: 'Reports', icon: FileBarChart },
+    { to: '/faculty/profile', label: 'Profile', icon: User },
   ],
   admin: [
     { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },

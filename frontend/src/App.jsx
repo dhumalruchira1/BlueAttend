@@ -18,6 +18,7 @@ import LiveAttendance from './pages/faculty/LiveAttendance.jsx';
 import ManualAttendance from './pages/faculty/ManualAttendance.jsx';
 import FacultyConcerns from './pages/faculty/Concerns.jsx';
 import FacultyReports from './pages/faculty/Reports.jsx';
+import FacultyProfile from './pages/faculty/Profile.jsx';
 
 import AdminOverview from './pages/admin/Overview.jsx';
 import ManageStudents from './pages/admin/Students.jsx';
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="manual" element={<ManualAttendance />} />
         <Route path="concerns" element={<FacultyConcerns />} />
         <Route path="reports" element={<FacultyReports />} />
+        <Route path="profile" element={<FacultyProfile />} />
       </Route>
 
       <Route path="/admin" element={<Protected role="admin"><DashboardLayout /></Protected>}>
