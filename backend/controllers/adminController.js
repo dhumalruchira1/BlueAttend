@@ -46,6 +46,8 @@ export const allAttendance = async (req, res, next) => {
   try {
     const { department, subject, date, student } = req.query;
     const filter = {};
+    // Faculty see only the records they marked; admins see everything.
+    if (req.user.role === 'faculty') filter.faculty = req.user._id;
     if (subject) filter.subject = subject;
     if (date) filter.date = date;
     if (student) filter.student = student;

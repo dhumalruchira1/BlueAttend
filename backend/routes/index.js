@@ -51,7 +51,7 @@ r.post('/admin/subjects', protect, authorize('admin'), admin.createSubject);
 r.get('/admin/subjects', protect, admin.listSubjects);
 r.post('/admin/timetables', protect, authorize('admin'), admin.upsertTimetable);
 r.get('/admin/timetables', protect, admin.getTimetable);
-r.get('/admin/attendance', protect, authorize('admin'), admin.allAttendance);
+r.get('/admin/attendance', protect, authorize('admin', 'faculty'), admin.allAttendance);
 
 // Notifications
 r.get('/notifications', protect, notif.myNotifications);
