@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bluetooth, AlertTriangle, CheckCircle2, Clock, Loader2, Radio } from 'lucide-react';
+import { Bluetooth, AlertTriangle, CheckCircle2, Clock, Loader2, Radio, Ruler } from 'lucide-react';
 import api from '../../services/api.js';
 import { isBLESupported, scanForSessionToken } from '../../services/ble.js';
 import { daysLeft } from '../../utils/format.js';
@@ -79,6 +79,9 @@ export default function MarkAttendance() {
                   <div className="text-2xl font-bold text-primary flex items-center gap-1"><Clock size={18} /> {daysLeft(s.expiresAt)}s</div>
                   <div className="text-xs text-slate-500">remaining</div>
                 </div>
+              </div>
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-lightblue px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-blue-100">
+                <Ruler size={13} /> Stay within {s.rangeMeters || 10} m of the classroom
               </div>
               <div className="mt-4 flex items-center gap-2">
                 <button

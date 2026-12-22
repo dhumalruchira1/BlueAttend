@@ -11,6 +11,7 @@ const attendanceSessionSchema = new mongoose.Schema(
     semester: Number,
     division: String,
     room: String,
+    rangeMeters: { type: Number, default: 10 },
     date: { type: String, required: true }, // YYYY-MM-DD
     startTime: Date,
     endTime: Date,

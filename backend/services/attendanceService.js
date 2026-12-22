@@ -8,7 +8,8 @@ import AuditLog from '../models/AuditLog.js';
 import { emitToSession } from '../socket/socket.js';
 
 export const createSession = async (facultyId, payload) => {
-  const { subjectId, departmentId, semester, division, room, durationMinutes = 5 } = payload;
+  const { subjectId, departmentId, semester, division, room, durationMinutes = 5, rangeMeters } = payload;
+  const range = Math.min(100, Math.max(1, Number(rangeMeters) || 10));
   const subject = await Subject.findById(subjectId);
   if (!subject) throw Object.assign(new Error('Subject not found'), { status: 404 });
 
@@ -34,6 +35,7 @@ export const createSession = async (facultyId, payload) => {
     semester,
     division,
     room,
+    rangeMeters: range,
     date: today,
     startTime: now,
     expiresAt,

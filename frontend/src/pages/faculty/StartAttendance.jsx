@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, Clock, DoorOpen, Loader2, Radio, ShieldCheck, Sparkles, Square, Users,
+  AlertTriangle, Clock, DoorOpen, Loader2, Radio, Ruler, ShieldCheck, Sparkles, Square, Users,
 } from 'lucide-react';
 import api from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -14,7 +14,7 @@ export default function StartAttendance() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [form, setForm] = useState({
-    subjectId: '', departmentId: '', semester: 5, division: 'A', room: 'CS-101', durationMinutes: 5,
+    subjectId: '', departmentId: '', semester: 5, division: 'A', room: 'CS-101', durationMinutes: 5, rangeMeters: 10,
   });
   const [session, setSession] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -100,7 +100,8 @@ export default function StartAttendance() {
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
                   Broadcast the token from your BLE beacon. The session stops on its own after{' '}
-                  {s.durationMinutes || form.durationMinutes} minutes.
+                  {s.durationMinutes || form.durationMinutes} minutes. Students must stay within{' '}
+                  {s.rangeMeters || form.rangeMeters} m.
                 </p>
               </div>
             </div>
@@ -127,6 +128,7 @@ export default function StartAttendance() {
                 { icon: Radio, label: 'Session ID', value: s.sessionId, mono: true },
                 { icon: DoorOpen, label: 'Room', value: s.room || '—' },
                 { icon: Clock, label: 'Duration', value: `${s.durationMinutes || 5} minutes` },
+                { icon: Ruler, label: 'Range', value: `Within ${s.rangeMeters || form.rangeMeters} m` },
                 {
                   icon: Users,
                   label: 'Class',
@@ -276,7 +278,7 @@ export default function StartAttendance() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="start-room" className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.11em] text-slate-400">
                 Room
@@ -305,7 +307,25 @@ export default function StartAttendance() {
                 required
               />
             </div>
+            <div>
+              <label htmlFor="start-range" className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.11em] text-slate-400">
+                Range
+              </label>
+              <select
+                id="start-range"
+                className="input"
+                value={form.rangeMeters}
+                onChange={(e) => setForm({ ...form, rangeMeters: Number(e.target.value) })}
+              >
+                {[3, 5, 10, 20, 50].map((n) => (
+                  <option key={n} value={n}>Within {n} m</option>
+                ))}
+              </select>
+            </div>
           </div>
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Students see this range on their live session card. They must stay inside it to mark attendance.
+          </p>
 
           <button
             disabled={busy || loading || !form.subjectId || !form.departmentId}
