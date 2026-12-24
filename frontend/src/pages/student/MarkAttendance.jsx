@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Bluetooth, AlertTriangle, CheckCircle2, Clock, Loader2, Radio, Ruler } from 'lucide-react';
+import { Bluetooth, AlertTriangle, CheckCircle2, Clock, Loader2, Radio, Ruler, ShieldAlert } from 'lucide-react';
 import api from '../../services/api.js';
 import { isBLESupported, scanForSessionToken } from '../../services/ble.js';
 import { daysLeft } from '../../utils/format.js';
+
+const BLOCKED_HINT =
+  'Brave blocks Bluetooth by default. Use Chrome or Edge, or open brave://flags, search "Bluetooth", set Web Bluetooth API to Enabled and relaunch.';
+
+const isBlockedError = (msg = '') =>
+  /globally disabled|disallowed|blocked|not allowed/i.test(msg);
 
 export default function MarkAttendance() {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [status, setStatus] = useState({ type: '', msg: '' });
+  const [blocked, setBlocked] = useState(false);
   const bleSupported = isBLESupported();
+  const isBrave = typeof navigator !== 'undefined' && !!navigator.brave;
+  const canUseBle = bleSupported && !blocked;
 
   const load = () => {
     setLoading(true);
@@ -30,23 +39,31 @@ export default function MarkAttendance() {
       setStatus({ type: 'success', msg: `Attendance marked for ${session.subject.name}.` });
       load();
     } catch (e) {
-      setStatus({ type: 'error', msg: e.message || 'Could not verify session.' });
+      const msg = e.message || 'Could not verify session.';
+      if (isBlockedError(msg)) {
+        setBlocked(true);
+        setStatus({ type: 'error', msg: `Bluetooth is blocked in this browser. ${BLOCKED_HINT}` });
+      } else {
+        setStatus({ type: 'error', msg });
+      }
     } finally { setBusy(null); }
   };
 
+  const box = blocked
+    ? { cls: 'border-red-200 bg-red-50/50', icon: <ShieldAlert className="text-danger mt-0.5" size={20} />, title: 'Bluetooth is blocked in this browser', text: BLOCKED_HINT }
+    : !bleSupported
+      ? { cls: 'border-amber-200 bg-amber-50/50', icon: <AlertTriangle className="text-warn mt-0.5" size={20} />, title: 'Bluetooth not supported in this browser', text: 'Please use Chrome or Edge on a phone or computer, or raise a manual concern from the Concerns page.' }
+      : isBrave
+        ? { cls: 'border-amber-200 bg-amber-50/50', icon: <AlertTriangle className="text-warn mt-0.5" size={20} />, title: 'Brave may block Bluetooth', text: BLOCKED_HINT }
+        : { cls: 'border-green-200 bg-green-50/40', icon: <CheckCircle2 className="text-success mt-0.5" size={20} />, title: 'Bluetooth available', text: 'You will be asked for permission to scan for the classroom beacon.' };
+
   return (
     <div className="space-y-6">
-      <div className={`card flex items-start gap-3 ${bleSupported ? 'border-green-200 bg-green-50/40' : 'border-amber-200 bg-amber-50/40'}`}>
-        {bleSupported ? <CheckCircle2 className="text-success mt-0.5" size={20} /> : <AlertTriangle className="text-warn mt-0.5" size={20} />}
+      <div className={`card flex items-start gap-3 ${box.cls}`}>
+        {box.icon}
         <div>
-          <div className="font-semibold text-navy">
-            Bluetooth {bleSupported ? 'available' : 'not supported in this browser'}
-          </div>
-          <p className="text-sm text-slate-600">
-            {bleSupported
-              ? 'You will be asked for permission to scan for the classroom beacon.'
-              : 'Please use a supported browser or raise a manual concern from the student concerns page.'}
-          </p>
+          <div className="font-semibold text-navy">{box.title}</div>
+          <p className="text-sm text-slate-600">{box.text}</p>
         </div>
       </div>
 
@@ -85,15 +102,19 @@ export default function MarkAttendance() {
               </div>
               <div className="mt-4 flex items-center gap-2">
                 <button
-                  disabled={!bleSupported || busy === s._id}
+                  disabled={!canUseBle || busy === s._id}
                   onClick={() => markViaBLE(s)}
                   className="btn-primary flex-1 justify-center disabled:opacity-50"
                 >
                   {busy === s._id ? <><Loader2 className="animate-spin" size={16} /> Verifying…</> : <><Bluetooth size={16} /> Mark via Bluetooth</>}
                 </button>
               </div>
-              {!bleSupported && (
-                <p className="mt-2 text-xs text-warn">Bluetooth not available — use the concern fallback from the Concerns page.</p>
+              {!canUseBle && (
+                <p className="mt-2 text-xs text-warn">
+                  {blocked
+                    ? 'Bluetooth is blocked here. Turn it on as above, or use the Concern page.'
+                    : 'Bluetooth not available — use the concern fallback from the Concerns page.'}
+                </p>
               )}
             </div>
           ))}
