@@ -2,6 +2,7 @@ import Department from '../models/Department.js';
 import Subject from '../models/Subject.js';
 import Timetable from '../models/Timetable.js';
 import Attendance from '../models/Attendance.js';
+import User from '../models/User.js';
 
 export const createDepartment = async (req, res, next) => {
   try { res.status(201).json({ department: await Department.create(req.body) }); }
@@ -50,9 +51,13 @@ export const allAttendance = async (req, res, next) => {
     if (req.user.role === 'faculty') filter.faculty = req.user._id;
     if (subject) filter.subject = subject;
     if (date) filter.date = date;
+    if (department) {
+      const ids = await User.distinct('_id', { department });
+      filter.student = { $in: ids };
+    }
     if (student) filter.student = student;
     const records = await Attendance.find(filter)
-      .populate('student', 'name rollNumber')
+      .populate({ path: 'student', select: 'name rollNumber department', populate: { path: 'department', select: 'name code' } })
       .populate('subject', 'name code')
       .populate('faculty', 'name');
     res.json({ records });
